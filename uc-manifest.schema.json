@@ -84,14 +84,15 @@
                     "properties": {
                         "type": {
                             "type": "string",
-                            "description": "Define the type of the service. Only the value 'docker-compose' is supported at the moment",
+                            "description": "Define the type of the service. 'docker-compose' runs containers, 'vm' runs a virtual machine on the u-OS hypervisor. An add-on has either one 'vm' service or only 'docker-compose' services.",
                             "enum": [
-                                "docker-compose"
+                                "docker-compose",
+                                "vm"
                             ]
                         },
                         "config": {
                             "type": "object",
-                            "description": "Defines the docker settings for this service based on the docker compose structure. Any setting names that contain an underscore '_' should be converted to camelCase, e.g. replace `network_mode` with `networkMode`.",
+                            "description": "For 'docker-compose': the docker settings for this service based on the docker compose structure. Any setting names that contain an underscore '_' should be converted to camelCase, e.g. replace `network_mode` with `networkMode`. For 'vm': the virtual machine's image and minimum requirements.",
                             "properties": {
                                 "restart": {
                                     "type": "string",
@@ -105,7 +106,7 @@
                                 },
                                 "image": {
                                     "type": "string",
-                                    "description": "Defines the name of the docker image of the service"
+                                    "description": "For 'docker-compose': the name of the docker image of the service. For 'vm': the disk image as a containerDisk, a container image with the disk (raw or qcow2) as the only file in /disk/, for each architecture."
                                 }
                             },
                             "required": [
@@ -116,6 +117,129 @@
                     "required": [
                         "type",
                         "config"
+                    ],
+                    "allOf": [
+                        {
+                            "if": {
+                                "properties": {
+                                    "type": {
+                                        "const": "vm"
+                                    }
+                                },
+                                "required": [
+                                    "type"
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "config": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                            "image",
+                                            "architectures",
+                                            "cores",
+                                            "memoryMiB"
+                                        ],
+                                        "properties": {
+                                            "image": {
+                                                "type": "string"
+                                            },
+                                            "architectures": {
+                                                "type": "array",
+                                                "minItems": 1,
+                                                "uniqueItems": true,
+                                                "description": "The architectures the image is built for, by their OCI names. The packager takes the disk of each from the containerDisk.",
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "arm64",
+                                                        "amd64"
+                                                    ]
+                                                }
+                                            },
+                                            "cores": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "description": "The number of cores the virtual machine needs at least. The user chooses the cores at install."
+                                            },
+                                            "isolatedCores": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "description": "How many of the cores must not be shared with other virtual machines, for real-time work. At most 'cores'."
+                                            },
+                                            "memoryMiB": {
+                                                "type": "integer",
+                                                "minimum": 16,
+                                                "description": "The memory of the virtual machine in MiB."
+                                            },
+                                            "hardware": {
+                                                "type": "array",
+                                                "description": "The devices the virtual machine needs passed through, by class. The user picks the devices of the board at install.",
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "class",
+                                                        "count",
+                                                        "purpose"
+                                                    ],
+                                                    "properties": {
+                                                        "class": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "network",
+                                                                "storage",
+                                                                "serial",
+                                                                "security",
+                                                                "fieldbus",
+                                                                "io",
+                                                                "usb",
+                                                                "display"
+                                                            ],
+                                                            "description": "The device class as the hypervisor classes the board's devices."
+                                                        },
+                                                        "count": {
+                                                            "type": "integer",
+                                                            "minimum": 1
+                                                        },
+                                                        "purpose": {
+                                                            "type": "string",
+                                                            "minLength": 1,
+                                                            "description": "What the device is used for, shown to the user when choosing it."
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "volumes": {
+                                                "type": "array",
+                                                "uniqueItems": true,
+                                                "description": "Persistent volumes declared in 'environments', attached in this order behind the system disk (the first one is the second disk of the virtual machine).",
+                                                "items": {
+                                                    "type": "string",
+                                                    "pattern": "^[a-zA-Z0-9-]+$"
+                                                }
+                                            },
+                                            "watchdog": {
+                                                "type": "object",
+                                                "additionalProperties": false,
+                                                "required": [
+                                                    "bootTimeoutS"
+                                                ],
+                                                "description": "Supervise the virtual machine: it is reset if its watchdog is not fed in time. The image needs the watchdog driver.",
+                                                "properties": {
+                                                    "bootTimeoutS": {
+                                                        "type": "integer",
+                                                        "minimum": 10,
+                                                        "description": "Seconds from the start until the first feed."
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     ]
                 }
             },
@@ -132,9 +256,10 @@
                     "properties": {
                         "type": {
                             "type": "string",
-                            "description": "Define the type of the volume. Type 'docker-compose' will create and associate when starting the container. Only the value 'docker-compose' is supported at the moment",
+                            "description": "Define the type of the environment. Type 'docker-compose' will create and associate the volumes when starting the container. Type 'vm' declares the persistent volumes of a 'vm' service.",
                             "enum": [
-                                "docker-compose"
+                                "docker-compose",
+                                "vm"
                             ]
                         },
                         "config": {
@@ -151,7 +276,51 @@
                                 }
                             }
                         }
-                    }
+                    },
+                    "allOf": [
+                        {
+                            "if": {
+                                "properties": {
+                                    "type": {
+                                        "const": "vm"
+                                    }
+                                },
+                                "required": [
+                                    "type"
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "config": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "volumes": {
+                                                "type": "object",
+                                                "description": "Persistent volumes of the virtual machine, empty at install, kept by updates.",
+                                                "patternProperties": {
+                                                    "^[a-zA-Z0-9-]+$": {
+                                                        "type": "object",
+                                                        "additionalProperties": false,
+                                                        "required": [
+                                                            "sizeMiB"
+                                                        ],
+                                                        "properties": {
+                                                            "sizeMiB": {
+                                                                "type": "integer",
+                                                                "minimum": 1
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ]
                 }
             },
             "additionalProperties": false

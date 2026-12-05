@@ -259,10 +259,13 @@ must respect the following conditions
 | **Type**     | `enum (of string)` |
 | **Required** | Yes                |
 
-**Description:** Define the type of the service. Only the value 'docker-compose' is supported at the moment
+**Description:** Define the type of the service. 'docker-compose' runs containers, 'vm' runs a virtual machine on the u-OS hypervisor. An add-on has either one 'vm' service or only 'docker-compose' services.
 
 Must be one of:
 * "docker-compose"
+* "vm"
+
+The `config` of a `vm` service is described in [VM services](#vm_services).
 
 #### <a name="services_pattern1_config"></a>7.1.2. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config`
 
@@ -341,10 +344,11 @@ must respect the following conditions
 | **Type**     | `enum (of string)` |
 | **Required** | No                 |
 
-**Description:** Define the type of the volume. Type 'docker-compose' will create and associate when starting the container. Only the value 'docker-compose' is supported at the moment
+**Description:** Define the type of the volume. Type 'docker-compose' will create and associate when starting the container. Type 'vm' declares the volumes of a 'vm' service, see [VM services](#vm_services).
 
 Must be one of:
 * "docker-compose"
+* "vm"
 
 #### <a name="environments_pattern1_config"></a>8.1.2. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config`
 
@@ -700,6 +704,38 @@ Must be one of:
 | Restrictions                      |                                                                 |
 | --------------------------------- | --------------------------------------------------------------- |
 | **Must match regular expression** | ```uc[amgu]``` [Test](https://regex101.com/?regex=uc%5Bamgu%5D) |
+
+## <a name="vm_services"></a>VM services (`type`: `vm`)
+
+Written by hand; the sections above are generated from the schema.
+
+A `vm` service runs the app as a virtual machine on the u-OS hypervisor. The app has exactly this one service. Its `config` takes only these properties:
+
+| Property        | Required | Type             | Description |
+| --------------- | -------- | ---------------- | ----------- |
+| `image`         | Yes      | string           | The disk as a containerDisk: a container image with the disk (raw or qcow2) as the only file in `/disk/`, one image per architecture. The disk has the u-OS VM layout: GPT partitions `uboot-env`, `system-a` and `system-b`. |
+| `architectures` | Yes      | array of enum    | `arm64`, `amd64`: the architectures the packager takes a disk for. |
+| `cores`         | Yes      | integer, ≥ 1     | The cores the virtual machine needs at least. |
+| `isolatedCores` | No       | integer, ≥ 0     | How many of them must not be shared with other virtual machines. At most `cores`. |
+| `memoryMiB`     | Yes      | integer, ≥ 16    | The memory of the virtual machine in MiB. |
+| `hardware`      | No       | array of objects | Devices to pass through: `class` (`network`, `storage`, `serial`, `security`, `fieldbus`, `io`, `usb`, `display`), `count` (≥ 1) and `purpose` (shown to the user). |
+| `volumes`       | No       | array of strings | Volumes declared in a `vm` environment. The virtual machine gets them as disks behind its system disk, in this order. They are kept when the app is uninstalled without removing its data. |
+| `watchdog`      | No       | object           | `bootTimeoutS` (≥ 10): the virtual machine is reset if its watchdog is not fed within this time after a start. |
+
+The volumes are declared in an environment of type `vm`:
+
+```json
+"environments": {
+    "vm": {
+        "type": "vm",
+        "config": {
+            "volumes": {
+                "data": { "sizeMiB": 64 }
+            }
+        }
+    }
+}
+```
 
 ----------------------------------------------------------------------------------------------------------------------------
 Generated using [json-schema-for-humans](https://github.com/coveooss/json-schema-for-humans) on 2025-03-11 at 07:13:57 +0100

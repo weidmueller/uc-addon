@@ -212,6 +212,74 @@ A minimal `manifest.json` file references this docker hub docker image and has t
 }
 ```
 
+### Create an app with a virtual machine
+
+An app can also be a virtual machine on the u-OS hypervisor: a service of type `vm` in place of the `docker-compose` services. The packager puts the virtual machine's disk into the app, and the app manager writes it into a volume of the hypervisor and creates the virtual machine from it at install.
+
+The disk needs the u-OS VM layout, which the virtual machine's boot loader boots: GPT partitions `uboot-env` (the boot loader's environment), `system-a` (a root file system with the kernel in `/boot`) and `system-b`. The u-OS VM base image from the Yocto build (`weidmueller-image-vm-base-disk`) has it.
+
+Publish the disk as a containerDisk, a container image with the disk as the only file in `/disk/`, for each architecture the app supports. Raw and qcow2 disks are accepted (qcow2 needs `qemu-img` where the packager runs):
+
+```dockerfile
+FROM scratch
+ARG TARGETARCH
+ADD --chmod=0444 disk-${TARGETARCH}.img /disk/disk.img
+```
+
+```sh
+docker buildx build --platform linux/arm64,linux/amd64 -t registry.example.com/my-vm-disk:0.1.0 --push .
+```
+
+A minimal `manifest.json` of a virtual machine app:
+
+```json
+{
+    "manifestVersion": "0.2",
+    "version": "0.1.0-1",
+    "title": "vm-example",
+    "description": "Example of a virtual machine app",
+    "logo": "logo.png",
+    "services": {
+        "vm": {
+            "type": "vm",
+            "config": {
+                "image": "registry.example.com/my-vm-disk:0.1.0",
+                "architectures": ["arm64"],
+                "cores": 1,
+                "memoryMiB": 128,
+                "volumes": ["data"]
+            }
+        }
+    },
+    "environments": {
+        "vm": {
+            "type": "vm",
+            "config": {
+                "volumes": {
+                    "data": { "sizeMiB": 64 }
+                }
+            }
+        }
+    },
+    "platform": ["ucu"],
+    "vendor": { "name": "Test Name", "url": "https://www.example.com", "email": "test@mail.test", "street": "Test Street", "zip": "12345", "city": "Test City", "country": "Test Country" }
+}
+```
+
+The packager is called as for any app; `source-credentials.json` gives access to the registry of the containerDisk. All properties of the `vm` service are listed in the manifest documentation, section "VM services".
+
+What the virtual machine gets:
+
+- its disk as the first disk, and the volumes of `volumes` behind it in this order (`/dev/vdb` for `data` above). The volumes are kept when the app is uninstalled without removing its data;
+- one network port on the switch `addons`, which the app manager creates with the first virtual machine app. The switch has no external interface yet;
+- `cores` cores and `memoryMiB` of memory. It starts with the device.
+
+Not supported yet:
+
+- updating a virtual machine app: uninstall it, keeping its data, and install the new version;
+- choosing the cores and the devices of `hardware` at install;
+- the app's status and logs in the app manager.
+
 ### Note about publishing
 
 The version property from the manifest is used to tag the app in the registry. Thus, publishing the same app will overwrite the existing one if both of them have identical versions.
