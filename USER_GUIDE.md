@@ -216,9 +216,14 @@ A minimal `manifest.json` file references this docker hub docker image and has t
 
 An app can also be a virtual machine on the u-OS hypervisor: a service of type `vm` in place of the `docker-compose` services. The packager puts the virtual machine's disk into the app, and the app manager writes it into a volume of the hypervisor and creates the virtual machine from it at install.
 
-The disk needs the u-OS VM layout, which the virtual machine's boot loader boots: GPT partitions `uboot-env` (the boot loader's environment), `system-a` (a root file system with the kernel in `/boot`) and `system-b`. The u-OS VM base image from the Yocto build (`weidmueller-image-vm-base-disk`) has it.
+The virtual machine's boot loader boots the disk in one of two ways:
 
-Publish the disk as a containerDisk, a container image with the disk as the only file in `/disk/`, for each architecture the app supports. Raw and qcow2 disks are accepted (qcow2 needs `qemu-img` where the packager runs):
+- by UEFI: a GPT disk with an EFI system partition that holds `\EFI\BOOT\BOOTAA64.EFI` (arm64) or `\EFI\BOOT\BOOTX64.EFI` (amd64), as distribution images and images built with mkosi have it;
+- in the u-OS VM layout: GPT partitions `uboot-env` (the boot loader's environment), `system-a` (a root file system with the kernel in `/boot`) and `system-b`, as the u-OS VM base image from the Yocto build (`weidmueller-image-vm-base-disk`) has it.
+
+Keep the disk small: the user chooses the size of the system disk at install, and the system grows its root partition into it when it starts (systemd-repart and systemd-growfs do so). The packager compresses the disk, so the unused space of a disk costs little in the app.
+
+Publish the disk as a containerDisk, a container image with the disk as the only file in `/disk/`, for each architecture the app supports. Raw and qcow2 disks are accepted:
 
 ```dockerfile
 FROM scratch
@@ -227,8 +232,10 @@ ADD --chmod=0444 disk-${TARGETARCH}.img /disk/disk.img
 ```
 
 ```sh
-docker buildx build --platform linux/arm64,linux/amd64 -t registry.example.com/my-vm-disk:0.1.0 --push .
+docker buildx build --platform linux/arm64,linux/amd64 -t private.registry.io/my-vm-disk:0.1.0 --push .
 ```
+
+In the manifest, name the containerDisk as a docker image is named: without the registry's host (`my-vm-disk:0.1.0`), which `--source-credentials` gives.
 
 A minimal `manifest.json` of a virtual machine app:
 
@@ -243,10 +250,11 @@ A minimal `manifest.json` of a virtual machine app:
         "vm": {
             "type": "vm",
             "config": {
-                "image": "registry.example.com/my-vm-disk:0.1.0",
+                "image": "my-vm-disk:0.1.0",
                 "architectures": ["arm64"],
                 "cores": 1,
                 "memoryMiB": 128,
+                "diskSizeMiB": 4096,
                 "volumes": ["data"]
             }
         }
@@ -270,7 +278,9 @@ The packager is called as for any app; `source-credentials.json` gives access to
 
 What the virtual machine gets:
 
-- its disk as the first disk, and the volumes of `volumes` behind it in this order (`/dev/vdb` for `data` above). The volumes are kept when the app is uninstalled without removing its data;
+- its disk as the first disk, with the size the user chooses at install (`diskSizeMiB` is the default, the image's size without it), and the volumes of `volumes` behind it in this order (`/dev/vdb` for `data` above). The volumes are kept when the app is uninstalled without removing its data;
+- the system disk as a thin volume in a pool of its own, with the snapshot space the user chooses at install. Snapshots taken in the VM manager are rollback points of the system. The disk, its snapshots and their pool are deleted when the app is uninstalled;
+- with `watchdog`, a watchdog that resets the virtual machine when it is not fed: `virtio` for u-OS images, `i6300esb` for distribution kernels;
 - one network port on the switch `addons`, which the app manager creates with the first virtual machine app. The switch has no external interface yet;
 - `cores` cores and `memoryMiB` of memory. It starts with the device.
 
