@@ -282,13 +282,13 @@ What the virtual machine gets:
 - the system disk as a thin volume in a pool of its own, with the snapshot space the user chooses at install. Snapshots taken in the VM manager are rollback points of the system. The disk, its snapshots and their pool are deleted when the app is uninstalled;
 - with `watchdog`, a watchdog that resets the virtual machine when it is not fed: `virtio` for u-OS images, `i6300esb` for distribution kernels;
 - one network port on the switch `addons`, which the app manager creates with the first virtual machine app. The switch has no external interface yet;
-- `cores` cores and `memoryMiB` of memory. It starts with the device.
+- at least `cores` virtual CPUs and `memoryMiB` of memory, as the user chooses at install: how many virtual CPUs, which cores they run on (fewer cores than virtual CPUs share them), and the memory down to `minMemoryMiB`. It starts with the device.
 
 Not supported yet:
 
 - updating a virtual machine app: uninstall it, keeping its data, and install the new version;
-- choosing the cores and the devices of `hardware` at install;
-- the app's status and logs in the app manager.
+- choosing the devices of `hardware` at install;
+- the app's logs in the app manager.
 
 ### Note about publishing
 
