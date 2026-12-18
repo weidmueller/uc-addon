@@ -1,57 +1,58 @@
 # Manifest file structure
 
-- [Manifest file structure](#manifest-file-structure)
-  - [1. Property `Manifest file structure > manifestVersion`](#1-property-manifest-file-structure--manifestversion)
-  - [2. Property `Manifest file structure > version`](#2-property-manifest-file-structure--version)
-  - [3. Property `Manifest file structure > title`](#3-property-manifest-file-structure--title)
-  - [4. Property `Manifest file structure > description`](#4-property-manifest-file-structure--description)
-  - [5. Property `Manifest file structure > logo`](#5-property-manifest-file-structure--logo)
-  - [6. Property `Manifest file structure > vendor`](#6-property-manifest-file-structure--vendor)
-    - [6.1. Property `Manifest file structure > vendor > name`](#61-property-manifest-file-structure--vendor--name)
-    - [6.2. Property `Manifest file structure > vendor > url`](#62-property-manifest-file-structure--vendor--url)
-    - [6.3. Property `Manifest file structure > vendor > email`](#63-property-manifest-file-structure--vendor--email)
-    - [6.4. Property `Manifest file structure > vendor > street`](#64-property-manifest-file-structure--vendor--street)
-    - [6.5. Property `Manifest file structure > vendor > zip`](#65-property-manifest-file-structure--vendor--zip)
-    - [6.6. Property `Manifest file structure > vendor > city`](#66-property-manifest-file-structure--vendor--city)
-    - [6.7. Property `Manifest file structure > vendor > country`](#67-property-manifest-file-structure--vendor--country)
-  - [7. Property `Manifest file structure > services`](#7-property-manifest-file-structure--services)
-    - [7.1. Pattern Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$`](#71-pattern-property-manifest-file-structure--services--a-za-z0-9-)
-      - [7.1.1. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > type`](#711-property-manifest-file-structure--services--a-za-z0-9---type)
-      - [7.1.2. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config`](#712-property-manifest-file-structure--services--a-za-z0-9---config)
-        - [7.1.2.1. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config > restart`](#7121-property-manifest-file-structure--services--a-za-z0-9---config--restart)
-        - [7.1.2.2. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config > image`](#7122-property-manifest-file-structure--services--a-za-z0-9---config--image)
-  - [8. Property `Manifest file structure > environments`](#8-property-manifest-file-structure--environments)
-    - [8.1. Pattern Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$`](#81-pattern-property-manifest-file-structure--environments--a-za-z0-9-)
-      - [8.1.1. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > type`](#811-property-manifest-file-structure--environments--a-za-z0-9---type)
-      - [8.1.2. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config`](#812-property-manifest-file-structure--environments--a-za-z0-9---config)
-        - [8.1.2.1. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config > volumes`](#8121-property-manifest-file-structure--environments--a-za-z0-9---config--volumes)
-        - [8.1.2.2. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config > networks`](#8122-property-manifest-file-structure--environments--a-za-z0-9---config--networks)
-  - [9. Property `Manifest file structure > settings`](#9-property-manifest-file-structure--settings)
-    - [9.1. Property `Manifest file structure > settings > environmentVariables`](#91-property-manifest-file-structure--settings--environmentvariables)
-      - [9.1.1. Manifest file structure \> settings \> environmentVariables \> environmentVariables items](#911-manifest-file-structure--settings--environmentvariables--environmentvariables-items)
-        - [9.1.1.1. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > name`](#9111-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--name)
-        - [9.1.1.2. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > label`](#9112-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--label)
-        - [9.1.1.3. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > default`](#9113-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--default)
-        - [9.1.1.4. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > description`](#9114-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--description)
-        - [9.1.1.5. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > required`](#9115-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--required)
-        - [9.1.1.6. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > pattern`](#9116-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--pattern)
-        - [9.1.1.7. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > readonly`](#9117-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--readonly)
-        - [9.1.1.8. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select`](#9118-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--select)
-          - [9.1.1.8.1. Manifest file structure \> settings \> environmentVariables \> environmentVariables items \> select \> select items](#91181-manifest-file-structure--settings--environmentvariables--environmentvariables-items--select--select-items)
-          - [9.1.1.8.1.1. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > label`](#911811-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--select--select-items--label)
-          - [9.1.1.8.1.2. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > value`](#911812-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--select--select-items--value)
-          - [9.1.1.8.1.3. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > default`](#911813-property-manifest-file-structure--settings--environmentvariables--environmentvariables-items--select--select-items--default)
-  - [10. Property `Manifest file structure > publish`](#10-property-manifest-file-structure--publish)
-    - [10.1. Pattern Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$`](#101-pattern-property-manifest-file-structure--publish--a-za-z0-9)
-      - [10.1.1. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > from`](#1011-property-manifest-file-structure--publish--a-za-z0-9--from)
-      - [10.1.2. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > to`](#1012-property-manifest-file-structure--publish--a-za-z0-9--to)
-    - [10.2. Pattern Property `Manifest file structure > publish > additionalProperties`](#102-pattern-property-manifest-file-structure--publish--additionalproperties)
-  - [11. Property `Manifest file structure > features`](#11-property-manifest-file-structure--features)
-    - [11.1. Manifest file structure \> features \> features items](#111-manifest-file-structure--features--features-items)
-      - [11.1.1. Property `Manifest file structure > features > features items > name`](#1111-property-manifest-file-structure--features--features-items--name)
-      - [11.1.2. Property `Manifest file structure > features > features items > required`](#1112-property-manifest-file-structure--features--features-items--required)
-  - [12. Property `Manifest file structure > platform`](#12-property-manifest-file-structure--platform)
-    - [12.1. Manifest file structure \> platform \> platform items](#121-manifest-file-structure--platform--platform-items)
+- [1. Property `Manifest file structure > manifestVersion`](#manifestVersion)
+- [2. Property `Manifest file structure > version`](#version)
+- [3. Property `Manifest file structure > title`](#title)
+- [4. Property `Manifest file structure > description`](#description)
+- [5. Property `Manifest file structure > logo`](#logo)
+- [6. Property `Manifest file structure > vendor`](#vendor)
+  - [6.1. Property `Manifest file structure > vendor > name`](#vendor_name)
+  - [6.2. Property `Manifest file structure > vendor > url`](#vendor_url)
+  - [6.3. Property `Manifest file structure > vendor > email`](#vendor_email)
+  - [6.4. Property `Manifest file structure > vendor > street`](#vendor_street)
+  - [6.5. Property `Manifest file structure > vendor > zip`](#vendor_zip)
+  - [6.6. Property `Manifest file structure > vendor > city`](#vendor_city)
+  - [6.7. Property `Manifest file structure > vendor > country`](#vendor_country)
+- [7. Property `Manifest file structure > services`](#services)
+  - [7.1. Pattern Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$`](#services_pattern1)
+    - [7.1.1. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > type`](#services_pattern1_type)
+    - [7.1.2. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config`](#services_pattern1_config)
+      - [7.1.2.1. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config > restart`](#services_pattern1_config_restart)
+      - [7.1.2.2. Property `Manifest file structure > services > ^[a-zA-Z0-9-]+$ > config > image`](#services_pattern1_config_image)
+- [8. Property `Manifest file structure > environments`](#environments)
+  - [8.1. Pattern Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$`](#environments_pattern1)
+    - [8.1.1. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > type`](#environments_pattern1_type)
+    - [8.1.2. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config`](#environments_pattern1_config)
+      - [8.1.2.1. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config > volumes`](#environments_pattern1_config_volumes)
+      - [8.1.2.2. Property `Manifest file structure > environments > ^[a-zA-Z0-9-]+$ > config > networks`](#environments_pattern1_config_networks)
+- [9. Property `Manifest file structure > settings`](#settings)
+  - [9.1. Property `Manifest file structure > settings > environmentVariables`](#settings_environmentVariables)
+    - [9.1.1. Manifest file structure > settings > environmentVariables > environmentVariables items](#settings_environmentVariables_items)
+      - [9.1.1.1. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > name`](#settings_environmentVariables_items_name)
+      - [9.1.1.2. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > label`](#settings_environmentVariables_items_label)
+      - [9.1.1.3. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > default`](#settings_environmentVariables_items_default)
+      - [9.1.1.4. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > description`](#settings_environmentVariables_items_description)
+      - [9.1.1.5. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > required`](#settings_environmentVariables_items_required)
+      - [9.1.1.6. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > pattern`](#settings_environmentVariables_items_pattern)
+      - [9.1.1.7. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > readonly`](#settings_environmentVariables_items_readonly)
+      - [9.1.1.8. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select`](#settings_environmentVariables_items_select)
+        - [9.1.1.8.1. Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items](#settings_environmentVariables_items_select_items)
+          - [9.1.1.8.1.1. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > label`](#settings_environmentVariables_items_select_items_label)
+          - [9.1.1.8.1.2. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > value`](#settings_environmentVariables_items_select_items_value)
+          - [9.1.1.8.1.3. Property `Manifest file structure > settings > environmentVariables > environmentVariables items > select > select items > default`](#settings_environmentVariables_items_select_items_default)
+- [10. Property `Manifest file structure > publish`](#publish)
+  - [10.1. Pattern Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$`](#publish_pattern1)
+    - [10.1.1. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > from`](#publish_pattern1_from)
+    - [10.1.2. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > to`](#publish_pattern1_to)
+    - [10.1.3. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > forwardCredentials`](#publish_pattern1_forwardCredentials)
+    - [10.1.4. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > nginx`](#publish_pattern1_nginx)
+  - [10.2. Pattern Property `Manifest file structure > publish > additionalProperties`](#publish_pattern2)
+- [11. Property `Manifest file structure > features`](#features)
+  - [11.1. Manifest file structure > features > features items](#features_items)
+    - [11.1.1. Property `Manifest file structure > features > features items > name`](#features_items_name)
+    - [11.1.2. Property `Manifest file structure > features > features items > required`](#features_items_required)
+- [12. Property `Manifest file structure > platform`](#platform)
+  - [12.1. Manifest file structure > platform > platform items](#platform_items)
 
 **Title:** Manifest file structure
 
@@ -582,10 +583,12 @@ must respect the following conditions
 
 **Description:** A specific proxy route from an internal origin to a publicly accessible path
 
-| Property                          | Pattern | Type   | Deprecated | Definition | Title/Description                                                                            |
-| --------------------------------- | ------- | ------ | ---------- | ---------- | -------------------------------------------------------------------------------------------- |
-| + [from](#publish_pattern1_from ) | No      | string | No         | -          | An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456      |
-| + [to](#publish_pattern1_to )     | No      | string | No         | -          | A relative URL path e.g. /home, which will be prefixed with the app name, i.e. app-name/home |
+| Property                                                      | Pattern | Type    | Deprecated | Definition | Title/Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------- | ------- | ------- | ---------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| + [from](#publish_pattern1_from )                             | No      | string  | No         | -          | An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456, or since manifestVersion 0.3 unix:<volume>/<socket file> for a unix socket in a volume with driver local-nginx-socket, e.g. unix:sockets/app.sock. Only root and the reverse proxy can reach such a socket on the device, so the app can trust the Iam-Authorized-Name and Iam-Authorized-Scopes headers it receives. The app has to create the socket with mode 0666. |
+| + [to](#publish_pattern1_to )                                 | No      | string  | No         | -          | A relative URL path e.g. /home, which will be prefixed with the app name, i.e. app-name/home                                                                                                                                                                                                                                                                                                                                                                    |
+| - [forwardCredentials](#publish_pattern1_forwardCredentials ) | No      | boolean | No         | -          | Since manifestVersion 0.3: forward the caller's Cookie and Authorization headers to the app. Defaults to false; the app receives the identity of the caller in the Iam-Authorized-Name and Iam-Authorized-Scopes headers instead. Before 0.3 the headers are always forwarded.                                                                                                                                                                                  |
+| - [nginx](#publish_pattern1_nginx )                           | No      | string  | No         | -          | Since manifestVersion 0.3: additional nginx configuration, inserted as is at the end of the location of the route. @UPSTREAM@ is replaced by the proxy_pass target of the route, e.g. for a nested location. The add-on manager rejects the app if nginx -t fails.                                                                                                                                                                                              |
 
 #### <a name="publish_pattern1_from"></a>10.1.1. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > from`
 
@@ -594,7 +597,7 @@ must respect the following conditions
 | **Type**     | `string` |
 | **Required** | Yes      |
 
-**Description:** An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456
+**Description:** An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456, or since manifestVersion 0.3 unix:<volume>/<socket file> for a unix socket in a volume with driver local-nginx-socket, e.g. unix:sockets/app.sock. Only root and the reverse proxy can reach such a socket on the device, so the app can trust the Iam-Authorized-Name and Iam-Authorized-Scopes headers it receives. The app has to create the socket with mode 0666.
 
 #### <a name="publish_pattern1_to"></a>10.1.2. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > to`
 
@@ -604,6 +607,24 @@ must respect the following conditions
 | **Required** | Yes      |
 
 **Description:** A relative URL path e.g. /home, which will be prefixed with the app name, i.e. app-name/home
+
+#### <a name="publish_pattern1_forwardCredentials"></a>10.1.3. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > forwardCredentials`
+
+|              |           |
+| ------------ | --------- |
+| **Type**     | `boolean` |
+| **Required** | No        |
+
+**Description:** Since manifestVersion 0.3: forward the caller's Cookie and Authorization headers to the app. Defaults to false; the app receives the identity of the caller in the Iam-Authorized-Name and Iam-Authorized-Scopes headers instead. Before 0.3 the headers are always forwarded.
+
+#### <a name="publish_pattern1_nginx"></a>10.1.4. Property `Manifest file structure > publish > ^[a-zA-Z0-9]+$ > nginx`
+
+|              |          |
+| ------------ | -------- |
+| **Type**     | `string` |
+| **Required** | No       |
+
+**Description:** Since manifestVersion 0.3: additional nginx configuration, inserted as is at the end of the location of the route. @UPSTREAM@ is replaced by the proxy_pass target of the route, e.g. for a nested location. The add-on manager rejects the app if nginx -t fails.
 
 ### <a name="publish_pattern2"></a>10.2. Pattern Property `Manifest file structure > publish > additionalProperties`
 > All properties whose name matches the regular expression
@@ -702,4 +723,4 @@ Must be one of:
 | **Must match regular expression** | ```uc[amgu]``` [Test](https://regex101.com/?regex=uc%5Bamgu%5D) |
 
 ----------------------------------------------------------------------------------------------------------------------------
-Generated using [json-schema-for-humans](https://github.com/coveooss/json-schema-for-humans) on 2025-03-11 at 07:13:57 +0100
+Generated using [json-schema-for-humans](https://github.com/coveooss/json-schema-for-humans) on 2026-12-17 at 15:27:34 +0000

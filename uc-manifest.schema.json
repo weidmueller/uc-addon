@@ -237,11 +237,19 @@
                     "properties": {
                         "from": {
                             "type": "string",
-                            "description": "An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456"
+                            "description": "An absolute URL consisting of protocol, origin host and port e.g. http://localhost:8456, or since manifestVersion 0.3 unix:<volume>/<socket file> for a unix socket in a volume with driver local-nginx-socket, e.g. unix:sockets/app.sock. Only root and the reverse proxy can reach such a socket on the device, so the app can trust the Iam-Authorized-Name and Iam-Authorized-Scopes headers it receives. The app has to create the socket with mode 0666."
                         },
                         "to": {
                             "type": "string",
                             "description": "A relative URL path e.g. /home, which will be prefixed with the app name, i.e. app-name/home"
+                        },
+                        "forwardCredentials": {
+                            "type": "boolean",
+                            "description": "Since manifestVersion 0.3: forward the caller's Cookie and Authorization headers to the app. Defaults to false; the app receives the identity of the caller in the Iam-Authorized-Name and Iam-Authorized-Scopes headers instead. Before 0.3 the headers are always forwarded."
+                        },
+                        "nginx": {
+                            "type": "string",
+                            "description": "Since manifestVersion 0.3: additional nginx configuration, inserted as is at the end of the location of the route. @UPSTREAM@ is replaced by the proxy_pass target of the route, e.g. for a nested location. The add-on manager rejects the app if nginx -t fails."
                         }
                     },
                     "required": [
